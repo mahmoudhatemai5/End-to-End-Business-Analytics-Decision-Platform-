@@ -524,7 +524,10 @@ SAT_LABELS = {1: ("Very dissatisfied", "😡"), 2: ("Dissatisfied", "🙁"), 3: 
 def review_to_stars(text):
     """Real trained model (TF-IDF + logistic regression). Returns (stars, {star: probability}, expected stars)."""
     t = V2["text"]
-    pr = t["model"].predict_proba(t["vectorizer"].transform([text]))[0]
+    # softmax over decision scores (same as predict_proba for this multinomial model; works across sklearn versions)
+    z = t["model"].decision_function(t["vectorizer"].transform([text]))
+    z = z - z.max(axis=1, keepdims=True)
+    pr = (np.exp(z) / np.exp(z).sum(axis=1, keepdims=True))[0]
     probs = {int(c): float(p) for c, p in zip(t["classes"], pr)}
     stars = max(probs, key=probs.get)
     return stars, probs, sum(k * v for k, v in probs.items())
