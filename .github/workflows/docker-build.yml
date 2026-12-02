@@ -1,0 +1,35 @@
+name: Docker build and smoke test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t olist-decision-platform .
+
+      - name: Run container
+        run: docker run -d --name app -p 8501:8501 olist-decision-platform
+
+      - name: Wait for Streamlit health check
+        run: |
+          for i in $(seq 1 60); do
+            if [ "$(curl -s http://localhost:8501/_stcore/health)" = "ok" ]; then
+              echo "App is healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "App did not become healthy in time"
+          docker logs app
+          exit 1
+
+      - name: Show container logs
+        if: always()
+        run: docker logs app
