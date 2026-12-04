@@ -2,166 +2,213 @@
 
 # 🛒 End-to-End Business Analytics & Decision Platform
 
-### From raw SQL to a deployed decision-support system, built on the Olist Brazilian E-Commerce dataset
+### From raw Olist e-commerce data to a deployed, containerized decision-support app
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-PostgreSQL-336791?logo=postgresql&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power%20BI-Dashboards-F2C811?logo=powerbi&logoColor=black)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+[![Live demo](https://img.shields.io/badge/Live%20demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://olist-decision-platform.streamlit.app/)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7.2-F7931E?logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-models-189AB4)
+![MLflow](https://img.shields.io/badge/MLflow-tracking-0194E2?logo=mlflow&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-CI%20tested-2496ED?logo=docker&logoColor=white)
+[![Docker build](https://github.com/mahmoudhatemai5/End-to-End-Business-Analytics-Decision-Platform-/actions/workflows/docker-build.yml/badge.svg)](https://github.com/mahmoudhatemai5/End-to-End-Business-Analytics-Decision-Platform-/actions/workflows/docker-build.yml)
+
+**[🚀 Open the live app](https://olist-decision-platform.streamlit.app/)** · **[📓 Data cleaning notebook](notebooks/olist_data_cleaning_and_merging.ipynb)** · **[🤖 Modelling notebook](notebooks/olist_all_problems_mlflow.ipynb)** · **[📊 Power BI dashboard](dashboards/)**
 
 </div>
+
+> The live app runs on Streamlit Community Cloud and sleeps when idle. The first load can take a minute.
 
 ---
 
 ## 📑 Table of Contents
 
 1. [Project Overview](#-project-overview)
-2. [Business Problem & Objectives](#-business-problem--objectives)
+2. [Business Problems](#-business-problems)
 3. [Dataset](#-dataset)
-4. [System Architecture](#-system-architecture)
-5. [Project Phases](#-project-phases)
-6. [Tech Stack](#-tech-stack)
-7. [Repository Structure](#-repository-structure)
-8. [Getting Started](#-getting-started)
-9. [Key Business Questions](#-key-business-questions)
-10. [Deep Learning Components](#-deep-learning-components)
+4. [Architecture & Pipeline](#-architecture--pipeline)
+5. [What We Built](#-what-we-built)
+6. [Results](#-results)
+7. [Tech Stack](#-tech-stack)
+8. [Repository Structure](#-repository-structure)
+9. [Getting Started](#-getting-started)
+10. [Deployment & CI](#-deployment--ci)
 11. [Dashboards](#-dashboards)
-12. [Deployment](#-deployment)
-13. [Results & Key Insights](#-results--key-insights)
-14. [Team](#-team)
-15. [Roadmap](#-roadmap)
-16. [License & Acknowledgements](#-license--acknowledgements)
+12. [Limitations](#-limitations)
+13. [Team](#-team)
+14. [Roadmap](#-roadmap)
+15. [License & Acknowledgements](#-license--acknowledgements)
 
 ---
 
 ## 📌 Project Overview
 
-This is our **graduation project**: a complete analytics platform that follows the real-world data lifecycle end to end, starting from **raw CSV files and SQL database design** and finishing with a **deployed, containerized decision-support application**.
+This is our **graduation project**: an analytics and machine-learning platform built on the public **Olist Brazilian E-Commerce** dataset. It covers the data lifecycle from raw CSV files to a deployed, containerized app:
 
-Instead of stopping at charts, the platform turns e-commerce data into **actionable decisions** for sellers, operations, and management: where revenue comes from, why deliveries are late, which customers are about to churn, and what drives customer satisfaction.
+1. **Clean and merge** nine raw tables into one order-level dataset.
+2. **Train and track** models for five business problems with MLflow.
+3. **Serve** the models in a Streamlit app (live on Streamlit Cloud and runnable in Docker).
+4. **Report** with a Power BI dashboard.
+5. **Verify** the Docker image on every push with GitHub Actions.
 
-**What makes this project end-to-end:**
-
-| Layer | What we build |
-|---|---|
-| 🗄️ Data Engineering | Relational schema, data loading, ETL, data warehouse (star schema) |
-| 🔍 Analytics | SQL analysis, EDA, KPI definitions |
-| 🤖 Deep Learning | Neural networks for prediction, forecasting & NLP |
-| 📊 Business Intelligence | Interactive Power BI dashboards |
-| 🚀 Deployment | API + web app, Docker, CI/CD |
+The goal is decision support: help an operations or marketplace team see which orders are likely to be late, what shipping will cost, how long delivery will take, how satisfied the customer will be, and which customer segment an order belongs to.
 
 ---
 
-## 🎯 Business Problem & Objectives
+## 🎯 Business Problems
 
-Olist is a Brazilian marketplace connecting small merchants to customers through a single storefront. Like any marketplace, it must balance **revenue growth, delivery performance, seller quality, and customer satisfaction**.
-
-**Objectives**
-
-- Build a clean, reliable **data foundation** from the raw Olist tables.
-- Measure business performance through well-defined **KPIs** (revenue, AOV, delivery time, review score, repeat rate).
-- Identify **root causes** of late deliveries and low review scores.
-- **Segment customers** to support targeted marketing and retention.
-- **Predict** delivery delays and customer satisfaction before they hurt the business.
-- Deliver insights through **dashboards and a deployed app** that non-technical stakeholders can use.
+| # | Problem | Type | Target | Used in app |
+|---|---|---|---|---|
+| 1 | **Delivery delay** | Classification | Will the order arrive after the estimated date? | Tab 1 |
+| 2 | **Freight cost** | Regression | Expected shipping cost | Tab 2 |
+| 3 | **Delivery days** | Regression | Expected actual delivery time | Tab 3 |
+| 4 | **Customer segments** | Clustering (K-Means) | Which customer segment the order belongs to | Tab 4 |
+| 5 | **Customer satisfaction** | Classification + NLP | Unhappy review probability, and review text to 1-5 stars | Tab 5 |
 
 ---
 
 ## 📊 Dataset
 
-**Source:** [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+**Source:** [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). About 100,000 orders from 2016 to 2018 across Brazilian marketplaces, covering purchase, payment, shipping, delivery and review. All data is anonymized.
 
-The dataset contains information on about **100,000 orders placed between 2016 and 2018** across multiple Brazilian marketplaces. It covers the full order lifecycle: purchase, payment, shipping, delivery, and customer review. All data is anonymized.
-
-### Tables
-
-| File | Description | Key columns |
+| Table | Description | Key columns |
 |---|---|---|
-| `olist_orders_dataset.csv` | Core orders table with status and timestamps | `order_id`, `customer_id`, `order_status`, purchase / approved / delivered / estimated delivery dates |
-| `olist_order_items_dataset.csv` | Items within each order | `order_id`, `product_id`, `seller_id`, `price`, `freight_value` |
-| `olist_order_payments_dataset.csv` | Payment details | `order_id`, `payment_type`, `payment_installments`, `payment_value` |
-| `olist_order_reviews_dataset.csv` | Customer reviews | `review_id`, `order_id`, `review_score`, `review_comment_message` |
-| `olist_customers_dataset.csv` | Customer information | `customer_id`, `customer_unique_id`, `customer_city`, `customer_state` |
-| `olist_sellers_dataset.csv` | Seller information | `seller_id`, `seller_city`, `seller_state` |
-| `olist_products_dataset.csv` | Product attributes | `product_id`, `product_category_name`, weight, dimensions |
-| `olist_geolocation_dataset.csv` | Brazilian zip codes with coordinates | `geolocation_zip_code_prefix`, `lat`, `lng` |
-| `product_category_name_translation.csv` | Portuguese → English category names | `product_category_name`, `product_category_name_english` |
+| `olist_orders_dataset` | Orders, status and timestamps | `order_id`, `customer_id`, `order_status`, purchase / approved / delivered / estimated dates |
+| `olist_order_items_dataset` | Items in each order | `order_id`, `product_id`, `seller_id`, `price`, `freight_value` |
+| `olist_order_payments_dataset` | Payments | `order_id`, `payment_type`, `payment_installments`, `payment_value` |
+| `olist_order_reviews_dataset` | Customer reviews | `review_id`, `order_id`, `review_score`, `review_comment_message` |
+| `olist_customers_dataset` | Customers | `customer_id`, `customer_unique_id`, `customer_city`, `customer_state` |
+| `olist_sellers_dataset` | Sellers | `seller_id`, `seller_city`, `seller_state` |
+| `olist_products_dataset` | Product attributes | `product_id`, category, weight, dimensions |
+| `olist_geolocation_dataset` | Zip codes with coordinates | `zip_code_prefix`, `lat`, `lng` |
+| `product_category_name_translation` | Portuguese to English categories | `product_category_name`, `product_category_name_english` |
 
-### Entity Relationship (high level)
-
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    ORDERS ||--o{ ORDER_PAYMENTS : "paid with"
+    ORDERS ||--o{ ORDER_REVIEWS : receives
+    ORDER_ITEMS }o--|| PRODUCTS : is
+    ORDER_ITEMS }o--|| SELLERS : "sold by"
+    PRODUCTS }o--|| CATEGORY_TRANSLATION : "named in"
+    CUSTOMERS }o--o| GEOLOCATION : "zip prefix"
+    SELLERS }o--o| GEOLOCATION : "zip prefix"
 ```
-customers ──< orders >── order_payments
-                │
-                ├──< order_items >── products ── category_translation
-                │          │
-                │          └────── sellers
-                └──< order_reviews
 
-customers / sellers ── geolocation (via zip code prefix)
-```
-
-> **Note:** `customer_id` is unique per order, while `customer_unique_id` identifies the actual person. Repeat-purchase analysis must use `customer_unique_id`.
-
-> Raw data is **not committed** to this repository because of size. Download it from Kaggle and place it in `data/raw/` (see [Getting Started](#-getting-started)).
+> `customer_id` is unique per order. `customer_unique_id` identifies the actual person.
+>
+> Raw data is **not committed** to this repository because of its size. Download it from Kaggle (see [Getting Started](#-getting-started)).
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture & Pipeline
 
+```mermaid
+flowchart LR
+    A[("Olist raw CSVs<br/>9 tables (Kaggle)")] --> B["Data cleaning and merging<br/>notebooks/olist_data_cleaning_and_merging.ipynb"]
+    B --> C[("Order-level dataset<br/>one row per delivered order")]
+    C --> D["Modelling notebook<br/>5 problems, 2-3 models each"]
+    D --> E[["MLflow tracking<br/>params, metrics, models"]]
+    D --> F[("artifacts/v2<br/>trained models + preprocessing")]
+    F --> G["Streamlit app<br/>app/streamlit_app_all_problems.py"]
+    G --> H(["Streamlit Community Cloud<br/>live demo"])
+    G --> I(["Docker image<br/>port 8501"])
+    J["GitHub Actions"] -. "build + health check on every push" .-> I
+    C --> K["Power BI dashboard<br/>dashboards/"]
 ```
-┌──────────────┐   ┌──────────────┐   ┌────────────────┐   ┌──────────────┐
-│  Raw CSVs    │──▶│  Staging DB  │──▶│  Data Warehouse│──▶│ Analytics &  │
-│  (Kaggle)    │   │  (SQL)       │   │  (Star Schema) │   │ DL Features  │
-└──────────────┘   └──────────────┘   └────────────────┘   └──────┬───────┘
-                      ETL (Python)                                  │
-                                                  ┌─────────────────┼─────────────────┐
-                                                  ▼                 ▼                 ▼
-                                           ┌────────────┐   ┌─────────────┐   ┌─────────────┐
-                                           │ Power BI   │   │ DL Models   │   │ REST API    │
-                                           │ Dashboards │   │ (Training)  │   │ (FastAPI)   │
-                                           └────────────┘   └─────────────┘   └──────┬──────┘
-                                                                                     ▼
-                                                                             ┌──────────────┐
-                                                                             │ Web App      │
-                                                                             │ (Streamlit)  │
-                                                                             └──────────────┘
-                                         Docker  ·  GitHub Actions CI/CD  ·  Cloud Deployment
+
+**Modelling flow for each problem**
+
+```mermaid
+flowchart LR
+    X["Order-level dataset"] --> S["Train / test split"]
+    S --> P["Preprocessing<br/>date features, median/mode fill,<br/>one-hot, count encoding"]
+    P --> M["2-3 models per problem"]
+    M --> V["Evaluate on held-out test set"]
+    V --> L["Log to MLflow"]
+    V --> Z["Save best artifacts to artifacts/v2"]
 ```
 
 ---
 
-## 🧭 Project Phases
+## 🧰 What We Built
 
-### Phase 1: Database Design & SQL
-- Design the relational schema with primary and foreign keys.
-- Load all nine CSV files into the database.
-- Data quality checks: nulls, duplicates, orphan keys, invalid timestamps.
-- Core analytical SQL: joins, CTEs, window functions, aggregations.
+### 1. Data cleaning and merging
+Notebook: [`notebooks/olist_data_cleaning_and_merging.ipynb`](notebooks/olist_data_cleaning_and_merging.ipynb)
 
-### Phase 2: ETL & Data Warehouse
-- Python ETL pipeline: extract → clean → transform → load.
-- Handle missing values, fix data types, standardize category names (using the translation table).
-- Feature engineering: delivery time, delay days, order value, freight ratio, review sentiment.
-- Build a **star schema**: `fact_orders`, `fact_order_items`, with `dim_customer`, `dim_seller`, `dim_product`, `dim_date`, `dim_payment`, `dim_geo`.
+- **Per-table checks** on all nine tables: missing values, duplicates, data types and outliers.
+- **Fixes applied**, for example: duplicate geolocation rows dropped, geolocation points outside Brazil removed, zero `payment_installments` set to 1, `not_defined` payment type mapped to `voucher`, missing review comments filled with `unknown`, missing approval times filled from the purchase time, and review response delays above 30 days capped at 30.
+- **Feature engineering:** payment approval days, actual delivery days, delivery vs. estimate, `is_delayed` flag, seller handling days, product weight in kg and volume in m3, and the customer-to-seller distance (haversine).
+- **Merging** the tables into one order-level dataset (`final_orders_df`).
 
-### Phase 3: Exploratory Data Analysis
-- Univariate, bivariate, and time-series analysis.
-- Seasonality, geography, category, and payment behavior.
-- Delivery and review relationship analysis.
+The notebook was written in Google Colab and reads the CSVs from Google Drive. Change the paths in the first cell to run it elsewhere.
 
-### Phase 4: Deep Learning
-- Three simple neural networks: delivery delay prediction, review score prediction, and sales forecasting (see [DL section](#-deep-learning-components)).
+### 2. Modelling with MLflow
+Notebook: [`notebooks/olist_all_problems_mlflow.ipynb`](notebooks/olist_all_problems_mlflow.ipynb)
 
-### Phase 5: Business Intelligence
-- KPI definitions and DAX measures.
-- Multi-page interactive Power BI dashboards.
+- Five problems, each with at least two models (HistGradientBoosting, XGBoost, RandomForest and K-Means).
+- Every run is logged to MLflow (parameters, metrics, models). The tracking database is [`notebooks/mlflow.db`](notebooks/mlflow.db).
+- **Data leakage removed (v2):** the delay model was retrained without columns that are only known after delivery, so it predicts from information available at order time.
+- **Review text model:** TF-IDF (word and character n-grams) plus Logistic Regression maps a review to 1-5 stars with per-star probabilities. It is trained on the Portuguese Olist reviews, so Portuguese input works best.
 
-### Phase 6: Deployment
-- Serve models through a REST API.
-- Streamlit app for end users.
-- Containerize with Docker and automate with CI/CD.
+### 3. Streamlit decision app
+App: [`app/streamlit_app_all_problems.py`](app/streamlit_app_all_problems.py) · [Live demo](https://olist-decision-platform.streamlit.app/)
+
+- One tab per problem: delay, freight cost, delivery days, customer segment, and after-delivery satisfaction with the review-text model.
+- The user enters order, place, product and payment details. The customer state is derived from the latitude and longitude, and a map shows the points.
+- Adjustable decision thresholds for the delay prediction in the sidebar.
+
+### 4. Docker and CI
+- [`Dockerfile`](Dockerfile) (Python 3.11 slim, port 8501, built-in health check) and [`docker-compose.yml`](docker-compose.yml).
+- [GitHub Actions](.github/workflows/docker-build.yml) builds the image, starts the container and waits for the Streamlit health endpoint on every push.
+
+### 5. Power BI dashboard
+- [`dashboards/DEPI FINAL PROJECT POWER done1.pbix`](dashboards/) (open it with Power BI Desktop).
+
+---
+
+## 📈 Results
+
+### Model performance (held-out test set)
+
+| Problem | Best model | Metric |
+|---|---|---|
+| Delivery delay (classification) | HistGradientBoosting | ROC-AUC **0.810** (XGBoost 0.805, RandomForest 0.769) |
+| Freight cost (regression) | HistGradientBoosting | MAE **3.46** (RandomForest 4.12) |
+| Delivery days (regression) | HistGradientBoosting | MAE **4.26** (RandomForest 4.65) |
+| Customer satisfaction (classification) | HistGradientBoosting | ROC-AUC **0.716** (RandomForest 0.714) |
+| Customer segments | K-Means (2 clusters) | 85% / 15% of orders, see below |
+
+<p align="center">
+  <img src="docs/images/delay_model_comparison.png" alt="Delivery delay model comparison" width="640">
+</p>
+
+### Customer segments
+
+K-Means found two segments. The smaller one (about 15% of orders) has much higher order value:
+
+| Segment | Share of orders | Avg. payment value | Avg. items | Avg. price | Avg. freight |
+|---|---|---|---|---|---|
+| 0 | 84.9% | 103.17 | 1.08 | 85.34 | 17.81 |
+| 1 | 15.1% | 398.62 | 1.50 | 347.19 | 42.90 |
+
+<p align="center">
+  <img src="docs/images/customer_segments_pca.png" alt="Customer segments in PCA space" width="860">
+</p>
+
+### What we tried on the delay problem
+
+We tested other model families and class-imbalance fixes to see if the delay model could be beaten.
+
+<p align="center">
+  <img src="docs/images/delay_experiments.png" alt="Other model families on the delay problem" width="640">
+</p>
+
+- **Other models:** MLP, SVM, LinearSVC and KNN all scored below HistGradientBoosting. PCA did not help any model. (These runs used a reassembled copy of the data, so the numbers differ slightly from the notebook.)
+- **Class imbalance (about 8% of orders are late):** SMOTE, ADASYN, undersampling and class weights did not beat the plain model, on both random and time-ordered splits.
+- **Random vs. time split:** on a time-ordered split (newest 20% as test) the PR-AUC drops to roughly 0.12, far below the random-split score. Delivery behaviour drifts over time, and this is the main limit of the delay model.
+- **Recent-window training, time-decay weights and trend features** did not fix the drift.
 
 ---
 
@@ -169,217 +216,108 @@ customers / sellers ── geolocation (via zip code prefix)
 
 | Area | Tools |
 |---|---|
-| **Database** | PostgreSQL (or MySQL), SQLAlchemy |
-| **ETL & Data Processing** | Python, Pandas, NumPy |
-| **Analysis & Visualization** | Jupyter, Matplotlib, Seaborn, Plotly |
-| **Deep Learning** | TensorFlow / Keras |
-| **ML Utilities** | Scikit-learn (preprocessing, baselines, evaluation metrics) |
-| **Business Intelligence** | Power BI (DAX, Power Query) |
-| **API & App** | FastAPI, Streamlit |
-| **DevOps** | Docker, Docker Compose, GitHub Actions |
-| **Version Control** | Git & GitHub |
+| Data processing | Python, Pandas, NumPy |
+| Analysis & visualization | Jupyter / Colab, Matplotlib, Seaborn, Plotly |
+| Machine learning | scikit-learn 1.7.2, XGBoost, category_encoders, joblib |
+| Experiment tracking | MLflow (SQLite backend) |
+| App | Streamlit, PyDeck |
+| Business intelligence | Power BI |
+| DevOps | Docker, Docker Compose, GitHub Actions, Streamlit Community Cloud |
 
 ---
 
 ## 📁 Repository Structure
 
-What is in this repository today:
-
 ```
 End-to-End-Business-Analytics-Decision-Platform-/
-│
 ├── app/
-│   └── streamlit_app_all_problems.py      # Streamlit app (one tab per problem)
+│   └── streamlit_app_all_problems.py          # Streamlit app (one tab per problem)
 ├── notebooks/
-│   ├── olist_all_problems_mlflow.ipynb    # Full modelling notebook (MLflow tracking)
-│   └── mlflow.db                          # MLflow tracking database (SQLite)
+│   ├── olist_data_cleaning_and_merging.ipynb  # Data cleaning, feature engineering, merging
+│   ├── olist_all_problems_mlflow.ipynb        # Modelling notebook (MLflow tracking)
+│   └── mlflow.db                              # MLflow tracking database (SQLite)
 ├── artifacts/
-│   ├── app_extra.joblib                   # Extra lookup data used by the app
-│   └── v2/                                # Trained models + preprocessing used by the app
-│       ├── prep_v2.py
-│       ├── preprocess_v2.joblib
-│       ├── delay_v2.joblib
-│       ├── freight_v2.joblib
-│       ├── days_v2.joblib
-│       ├── satisfaction_v2.joblib
-│       └── review_text_model.joblib
+│   ├── app_extra.joblib                       # Extra lookup data used by the app
+│   ├── preprocess.joblib, segments.joblib     # Original notebook artifacts (segments tab)
+│   └── v2/                                    # Trained models + preprocessing used by the app
 ├── dashboards/
-│   └── DEPI FINAL PROJECT POWER done1.pbix   # Power BI dashboard
+│   └── DEPI FINAL PROJECT POWER done1.pbix    # Power BI dashboard
+├── docs/images/                               # Charts used in this README
+├── .github/workflows/docker-build.yml         # CI: Docker build and health check
+├── Dockerfile
+├── docker-compose.yml
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```
-
-The raw Olist CSVs are **not** stored in this repo. Download them from Kaggle (see below) into `data/raw/`, which is git-ignored.
-
-> The sections above (SQL, ETL, API, Docker, CI/CD) describe the planned full platform. The folders in the tree above are what is actually included.
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-- Python 3.10+
-- PostgreSQL 14+ (or MySQL 8+)
-- Docker & Docker Compose (optional, recommended)
-- Power BI Desktop (to open the dashboards)
-
-### 1. Clone the repository
+### 1. Clone
 
 ```bash
 git clone https://github.com/mahmoudhatemai5/End-to-End-Business-Analytics-Decision-Platform-.git
 cd End-to-End-Business-Analytics-Decision-Platform-
 ```
 
-### 2. Set up the environment
+### 2. Run the app locally
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+streamlit run app/streamlit_app_all_problems.py
 ```
 
-### 3. Download the data
+Run from the repository root: the app loads the models from `artifacts/v2` relative to the working directory. The models were saved with scikit-learn 1.7.2, which is pinned in `requirements.txt`.
 
-Download the dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and extract all CSV files into `data/raw/`.
+### 3. Or run with Docker
 
-Or with the Kaggle CLI:
+```bash
+docker compose up --build
+# or
+docker build -t olist-streamlit-app .
+docker run --rm -p 8501:8501 olist-streamlit-app
+```
+
+Open **http://localhost:8501**. Stop with `Ctrl+C` (Compose: `docker compose down`).
+
+### 4. Re-run the notebooks (optional)
+
+Download the data from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) into `data/raw/` (git-ignored), or use the Kaggle CLI:
 
 ```bash
 kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
-### 4. Run the Streamlit app
-
-Run from the repository root (the app loads the models from `artifacts/v2` relative to the working directory):
-
-```bash
-streamlit run app/streamlit_app_all_problems.py
-```
-
-The app has one tab per problem: delivery delay, freight cost, delivery days, customer satisfaction and customer segments. The satisfaction tab uses post-delivery inputs. The models were saved with scikit-learn 1.7.2, so keep that version (it is pinned in `requirements.txt`).
-
-### 4b. Run with Docker
-
-Docker runs the Streamlit app without installing Python or any library on your machine. You only need Docker (Docker Desktop on Windows/Mac). The image includes the app and the trained models in `artifacts/`.
-
-**Option A: Docker Compose (one command)**
-
-```bash
-docker compose up --build
-```
-
-**Option B: plain Docker**
-
-```bash
-docker build -t olist-streamlit-app .
-docker run --rm -p 8501:8501 olist-streamlit-app
-```
-
-Then open **http://localhost:8501** in your browser. Stop with `Ctrl+C` (Compose: `docker compose down`).
-
-### 5. Run the notebook
-
-Open `notebooks/olist_all_problems_mlflow.ipynb` in Jupyter or VS Code and run the cells in order. It needs the Olist CSVs downloaded in step 3. Check the data paths in the first cells and point them to your local `data/raw/` folder.
-
-Model results (from the notebook):
-
-| Problem | Best model | Metric |
-|---|---|---|
-| Delivery delay (classification) | HistGradientBoosting | AUC 0.810 (XGBoost 0.805, RandomForest 0.769) |
-| Freight cost (regression) | HistGradientBoosting | MAE 3.46 (RandomForest 4.12) |
-| Delivery days (regression) | HistGradientBoosting | MAE 4.26 (RandomForest 4.65) |
-| Customer satisfaction (classification) | HistGradientBoosting | AUC 0.716 (RandomForest 0.714) |
+Open the notebooks in Jupyter, VS Code or Colab, point the data paths in the first cells to your folder and run the cells in order. Run the cleaning notebook first, then the modelling notebook.
 
 ---
 
-## ❓ Key Business Questions
+## ☁️ Deployment & CI
 
-**Sales & Revenue**
-- How do revenue and order volume trend over time? Is there seasonality?
-- Which product categories and states drive the most revenue?
-- What is the average order value and how does it vary by category and payment type?
-
-**Delivery & Logistics**
-- What is the average delivery time and how often do orders arrive late?
-- Which states and sellers have the worst delivery performance?
-- How does freight cost relate to distance and order value?
-
-**Customer Behavior**
-- What is the repeat purchase rate?
-- Who are our most valuable customers (RFM)?
-- How do customers prefer to pay (credit card, boleto, installments)?
-
-**Satisfaction & Quality**
-- What drives low review scores? How much does late delivery hurt ratings?
-- Which categories and sellers receive the best and worst reviews?
-
-**Sellers**
-- Which sellers generate the most revenue, and which hurt customer experience?
-
----
-
-## 🤖 Deep Learning Components
-
-| Model | Type | Goal | Business Value |
-|---|---|---|---|
-| **Delivery Delay Prediction** | Simple neural network (MLP) | Predict whether an order will arrive late | Proactive customer communication |
-| **Review Score Prediction** | Simple neural network (MLP) | Predict low-satisfaction orders | Early intervention to protect ratings |
-| **Sales Forecasting** | Simple LSTM | Forecast monthly revenue and orders | Inventory and capacity planning |
-
-> Customer segmentation (RFM + K-Means) is done as part of the analysis phase, without deep learning.
-
-**Approach:** Keep the models small and easy to explain: 2 to 3 dense layers with dropout and early stopping, built with Keras. Features are prepared with Scikit-learn, and each model is compared with a simple baseline (e.g., Logistic Regression).
-
-**Evaluation:** F1 and ROC-AUC for classification; RMSE and MAE for forecasting.
+- **Live demo:** [olist-decision-platform.streamlit.app](https://olist-decision-platform.streamlit.app/) (Streamlit Community Cloud).
+- **Docker:** the image bundles the app and trained models. It has a health check on Streamlit's `/_stcore/health` endpoint.
+- **CI:** [`docker-build.yml`](.github/workflows/docker-build.yml) builds the image, runs the container and waits for a healthy response on every push. Status badge at the top of this page.
 
 ---
 
 ## 📊 Dashboards
 
-Power BI dashboards are organized into pages:
+The Power BI file in `dashboards/` holds the project dashboard. Open it with Power BI Desktop.
 
-1. **Executive Overview**: revenue, orders, AOV, customers, review score, on-time delivery rate.
-2. **Sales Analysis**: trends, category performance, geographic distribution.
-3. **Customer Analysis**: segments, repeat rate, payment behavior.
-4. **Delivery & Logistics**: delivery time, delays by state, freight analysis.
-5. **Seller Performance**: top and bottom sellers, ratings, delays.
-
-> 📸 Screenshots will be added to `dashboards/screenshots/` and embedded here.
-
-<!-- ![Executive Overview](dashboards/screenshots/overview.png) -->
+> 📸 Screenshots can be added to `dashboards/screenshots/` and embedded here.
 
 ---
 
-## ☁️ Deployment
+## ⚠️ Limitations
 
-- **Model serving:** FastAPI endpoints for predictions (e.g., `/predict/delivery-delay`).
-- **Web app:** Streamlit interface for exploring KPIs and running predictions.
-- **Containerization:** Docker and Docker Compose for reproducible environments.
-- **CI/CD:** GitHub Actions runs linting and tests on every push, and builds the image on merge to `main`.
-- **Hosting:** *To be finalized (Render / Railway / Azure / AWS).*
-
-**Live demo (Streamlit Community Cloud):**
-
----
-
-## 📈 Results & Key Insights
-
-> This section will be filled in as the analysis progresses. Planned format:
-
-| Finding | Evidence | Recommended Action |
-|---|---|---|
-| _e.g., Late deliveries sharply lower review scores_ | _average score on-time vs late_ | _Improve carrier SLAs for affected regions_ |
-| _..._ | _..._ | _..._ |
-
-**Model performance summary**
-
-| Model | Metric | Score |
-|---|---|---|
-| Delivery Delay Classifier | F1 / ROC-AUC | _TBD_ |
-| Review Score Model | F1 / ROC-AUC | _TBD_ |
-| Sales Forecast | MAPE | _TBD_ |
+- The delay model is affected by **time drift**: it scores well on a random split and much lower on a time-ordered split (see [Results](#-results)).
+- The data only contains **delivered orders** for the delay problem, so the model has selection bias.
+- The **satisfaction** model uses post-delivery inputs and is not a pre-order predictor.
+- The **review text model** is trained on Portuguese reviews. English or Arabic input scores poorly.
+- The Random Forest files in `artifacts/` are shrunk (fewer trees) to keep the repository small.
 
 ---
 
@@ -406,27 +344,23 @@ Power BI dashboards are organized into pages:
 ## 🗺️ Roadmap
 
 - [x] Project setup & dataset selection
-- [ ] Database schema & data loading
-- [ ] Data quality checks
-- [ ] ETL pipeline
-- [ ] Data warehouse (star schema)
-- [ ] EDA & KPI definitions
-- [ ] Deep learning models
-- [ ] Power BI dashboards
-- [ ] REST API & Streamlit app
-- [x] Docker (Dockerfile + docker-compose.yml)
-- [ ] CI/CD
-- [ ] Cloud deployment
+- [x] Data quality checks and cleaning
+- [x] Data merging and feature engineering
+- [x] Models for five business problems with MLflow tracking
+- [x] Streamlit app (live) and Docker image
+- [x] CI: Docker build and health check
+- [x] Power BI dashboard
+- [ ] Dashboard screenshots in the README
+- [ ] Database schema and SQL layer / data warehouse (star schema)
+- [ ] REST API (FastAPI) for model serving
+- [ ] Neural-network models and sales forecasting
 - [ ] Final report & presentation
-
-**Future ideas:** real-time streaming ingestion, automated model retraining, Portuguese NLP for review text, recommendation system.
 
 ---
 
 ## 📄 License & Acknowledgements
 
-- Code is released under the **MIT License** (see `LICENSE`).
-- Dataset: *Brazilian E-Commerce Public Dataset by Olist*, released on Kaggle under **CC BY-NC-SA 4.0**. All credit for the data goes to Olist and the Kaggle community. The dataset is used here for **educational, non-commercial purposes only**.
+- Dataset: *Brazilian E-Commerce Public Dataset by Olist*, released on Kaggle under **CC BY-NC-SA 4.0**. All credit for the data goes to Olist and the Kaggle community. It is used here for **educational, non-commercial purposes only**.
 
 ---
 
