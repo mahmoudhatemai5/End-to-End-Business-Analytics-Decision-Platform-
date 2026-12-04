@@ -174,7 +174,7 @@ App: [`app/streamlit_app_all_problems.py`](app/streamlit_app_all_problems.py) ·
 
 | Problem | Best model | Metric |
 |---|---|---|
-| Delivery delay (classification) | HistGradientBoosting | ROC-AUC **0.810** (XGBoost 0.805, RandomForest 0.769) |
+| Delivery delay (classification) | HistGradientBoosting | ROC-AUC **0.810** (XGBoost 0.805) |
 | Freight cost (regression) | HistGradientBoosting | MAE **3.46** (RandomForest 4.12) |
 | Delivery days (regression) | HistGradientBoosting | MAE **4.26** (RandomForest 4.65) |
 | Customer satisfaction (classification) | HistGradientBoosting | ROC-AUC **0.716** (RandomForest 0.714) |
@@ -307,8 +307,6 @@ Open the notebooks in Jupyter, VS Code or Colab, point the data paths in the fir
 
 The Power BI file in `dashboards/` holds the project dashboard. Open it with Power BI Desktop.
 
-> 📸 Screenshots can be added to `dashboards/screenshots/` and embedded here.
-
 ---
 
 ## ⚠️ Limitations
@@ -323,21 +321,15 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 
 ## 👥 Team
 
-| Name | Role | GitHub / LinkedIn |
+| Name | Role | GitHub |
 |---|---|---|
-| Mahmoud Hatem | Machine Learning & Preprocessing | [@mahmoudhatemai5](https://github.com/mahmoudhatemai5) |
-| _Member 2_ | _e.g., Data Analyst_ | _link_ |
-| _Member 3_ | _e.g., Data Engineer_ | _link_ |
-| Alaa Ibrahim | Power BI | _link_ |
-| Mazen Mahmoud | Deployment | _link_ |
+| Mahmoud Hatem | Supervised Machine Learning, Preprocessing & Deployment | [@mahmoudhatemai5](https://github.com/mahmoudhatemai5) |
+| Esraa Ashraf Abdelmoaty | Supervised Machine Learning | [@EsraaAshraf20](https://github.com/EsraaAshraf20) |
+| Malak Fayez Kamal | Data Cleaning & Visualization | [@MALAK2005-DEBUG](https://github.com/MALAK2005-DEBUG) |
+| Aliaa Ibrahim Ali | Power BI | [@Aliaaibrahim5](https://github.com/Aliaaibrahim5) |
+| Mazen Mahmoud Ibrahim Elgendy | Deployment | [@mazenelgendy919-droid](https://github.com/mazenelgendy919-droid) |
 
-**Supervisor:** _Name_  ·  **University / Program:** _Name_  ·  **Year:** 2026
-
-### Contribution Workflow
-
-- `main` is the stable branch; work happens on feature branches (`feature/<name>`).
-- Changes are merged through Pull Requests with at least one reviewer.
-- Commit messages follow the convention: `feat:`, `fix:`, `docs:`, `refactor:`.
+**Year:** 2026
 
 ---
 
@@ -350,7 +342,6 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 - [x] Streamlit app (live) and Docker image
 - [x] CI: Docker build and health check
 - [x] Power BI dashboard
-- [ ] Dashboard screenshots in the README
 - [ ] Database schema and SQL layer / data warehouse (star schema)
 - [ ] REST API (FastAPI) for model serving
 - [ ] Neural-network models and sales forecasting
