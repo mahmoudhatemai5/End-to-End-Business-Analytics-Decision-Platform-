@@ -324,7 +324,7 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 | Name | Role | GitHub |
 |---|---|---|
 | Mahmoud Hatem | Supervised Machine Learning, Preprocessing & Deployment | [@mahmoudhatemai5](https://github.com/mahmoudhatemai5) |
-| Esraa Ashraf Abdelmoaty | Supervised Machine Learning | [@EsraaAshraf20](https://github.com/EsraaAshraf20) |
+| Esraa Ashraf Abdelmoaty | Unsupervised Machine Learning | [@EsraaAshraf20](https://github.com/EsraaAshraf20) |
 | Malak Fayez Kamal | Data Cleaning & Visualization | [@MALAK2005-DEBUG](https://github.com/MALAK2005-DEBUG) |
 | Aliaa Ibrahim Ali | Power BI | [@Aliaaibrahim5](https://github.com/Aliaaibrahim5) |
 | Mazen Mahmoud Ibrahim Elgendy | Deployment | [@mazenelgendy919-droid](https://github.com/mazenelgendy919-droid) |
@@ -342,10 +342,6 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 - [x] Streamlit app (live) and Docker image
 - [x] CI: Docker build and health check
 - [x] Power BI dashboard
-- [ ] Database schema and SQL layer / data warehouse (star schema)
-- [ ] REST API (FastAPI) for model serving
-- [ ] Neural-network models and sales forecasting
-- [ ] Final report & presentation
 
 ---
 
