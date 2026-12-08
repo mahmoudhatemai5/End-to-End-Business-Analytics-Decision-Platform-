@@ -249,3 +249,20 @@ def apply_theme():
         if BG_B64 else "linear-gradient(160deg,#0A1220,#060A11 60%,#0B1018)",
     )
     st.markdown(css, unsafe_allow_html=True)
+# ---------------------------------------------------------------------------
+# Frosted-glass pass: tiles like a phone control centre - more translucency,
+# a real backdrop blur, soft light borders and a faint inner highlight.
+# Appended to _CSS so it refines the rules above. Appearance only.
+_GLASS_CSS = """
+<style>
+:root{--ol-glass:linear-gradient(150deg, rgba(255,255,255,0.13), rgba(255,255,255,0.045) 52%, rgba(12,19,30,0.22)); --ol-glass-edge:rgba(255,255,255,0.22); --ol-glass-blur:blur(26px) saturate(160%); --ol-glass-shadow:0 22px 52px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 0 rgba(255,255,255,0.06);}
+[data-testid="stMetric"], [data-testid="stExpander"], [data-testid="stTabPanel"], [data-testid="stDeckGlJsonChart"], [data-testid="stAlertContainer"]{background:var(--ol-glass) !important; border:1px solid var(--ol-glass-edge) !important; border-radius:22px !important; backdrop-filter:var(--ol-glass-blur); -webkit-backdrop-filter:var(--ol-glass-blur); box-shadow:var(--ol-glass-shadow);}
+[data-testid="stTabs"] [data-baseweb="tab-list"]{gap:.45rem; border-bottom:none; padding:.35rem; border-radius:999px; width:fit-content; background
+[data-testid="stTab"]{border-radius:999px; padding:.5rem 1.15rem;}
+[data-testid="stTab"][aria-selected="true"]{background:rgba(255,255,255,0.16) !important; border:1px solid rgba(255,255,255,0.30) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 20px rgba(0,0,0,0.28);}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background-color:transparent !important;}
+[data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-testid="stTextAreaRootElement"], [data-baseweb="select"] > div{background:rgba(255,255,255,0.07) !important; border:1px solid rgba(255,255,255,0.18) !important; border-radius:14px !important; backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.16);}
+[data-testid="stBaseButton-primary"]{border-radius:999px !important;}
+</style>
+"""
+_CSS = _CSS + _GLASS_CSS
