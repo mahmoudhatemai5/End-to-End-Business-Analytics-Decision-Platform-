@@ -1,6 +1,6 @@
 """Apply the Olist visual theme without editing the app's own code.
 
-Imported from the first line of ``streamlit_app_all_problems.py``.
+Imported from the top of ``streamlit_app_all_problems.py``, right after the module docstring.
 Streamlit requires ``st.set_page_config`` to be the first Streamlit command,
 so the theme cannot be injected before it. This module wraps that call and
 injects the theme immediately after the app makes it.
