@@ -1,3 +1,4 @@
+import ui_theme_boot  # noqa: E402
 """
 Olist predictor (Streamlit) - v3
   1) Delivery delay (LEAKAGE-FREE)   2) Freight cost   3) Delivery days
