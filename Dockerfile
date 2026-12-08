@@ -17,6 +17,8 @@ RUN pip install -r requirements.txt
 # The app loads models from artifacts/v2 relative to the working directory
 COPY app/ ./app/
 COPY artifacts/ ./artifacts/
+# Base dark theme + gold accent for the widgets
+COPY .streamlit/ ./.streamlit/
 
 EXPOSE 8501
 
