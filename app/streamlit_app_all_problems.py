@@ -1,4 +1,4 @@
-import ui_theme_boot  # noqa: E402
+
 """
 Olist predictor (Streamlit) - v3
   1) Delivery delay (LEAKAGE-FREE)   2) Freight cost   3) Delivery days
@@ -21,6 +21,7 @@ Run:
 Needs artifacts/v2/ (incl. state_points.csv, used to derive the state from coordinates) (created by the v2 section at the end of the notebook) next to this file.
 Tab 4 (segments) also needs the original artifacts/ files from the notebook.
 """
+import ui_theme_boot  # noqa: E402
 import math
 import os
 import sys
