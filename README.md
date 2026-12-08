@@ -37,7 +37,7 @@
 12. [Limitations](#-limitations)
 13. [Team](#-team)
 14. [Roadmap](#-roadmap)
-15. [License & Acknowledgements](#-license--acknowledgements)
+15. [Acknowledgements](#-acknowledgements)
 
 ---
 
@@ -231,7 +231,10 @@ We tested other model families and class-imbalance fixes to see if the delay mod
 ```
 End-to-End-Business-Analytics-Decision-Platform-/
 ├── app/
-│   └── streamlit_app_all_problems.py          # Streamlit app (one tab per problem)
+│   ├── streamlit_app_all_problems.py          # Streamlit app (one tab per problem)
+│   ├── ui_theme.py                            # CSS theme: background, cards, tabs, inputs
+│   ├── ui_theme_boot.py                       # Applies the theme right after st.set_page_config
+│   └── theme_assets.py                        # Background photo (base64) used by ui_theme.py
 ├── notebooks/
 │   ├── olist_data_cleaning_and_merging.ipynb  # Data cleaning, feature engineering, merging
 │   ├── olist_all_problems_mlflow.ipynb        # Modelling notebook (MLflow tracking)
@@ -244,6 +247,7 @@ End-to-End-Business-Analytics-Decision-Platform-/
 │   └── DEPI FINAL PROJECT POWER done1.pbix    # Power BI dashboard
 ├── docs/images/                               # Charts used in this README
 ├── .github/workflows/docker-build.yml         # CI: Docker build and health check
+├── .streamlit/config.toml                    # Base dark theme and gold accent
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -291,7 +295,7 @@ Download the data from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilia
 kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
-Open the notebooks in Jupyter, VS Code or Colab, point the data paths in the first cells to your folder and run the cells in order. Run the cleaning notebook first, then the modelling notebook.
+The cleaning notebook reads the nine raw CSVs from a Google Drive folder and builds `final_orders_df` in memory; it does not export a file. The modelling notebook reads `delivered_orders_df.csv` from an absolute path in its first data cell, and again in the v2 section at the end. To re-run end to end, export the merged order-level dataset from the cleaning notebook yourself, save it as `delivered_orders_df.csv`, and point both reads at that file.
 
 ---
 
@@ -300,6 +304,7 @@ Open the notebooks in Jupyter, VS Code or Colab, point the data paths in the fir
 - **Live demo:** [olist-decision-platform.streamlit.app](https://olist-decision-platform.streamlit.app/) (Streamlit Community Cloud).
 - **Docker:** the image bundles the app and trained models. It has a health check on Streamlit's `/_stcore/health` endpoint.
 - **CI:** [`docker-build.yml`](.github/workflows/docker-build.yml) builds the image, runs the container and waits for a healthy response on every push. Status badge at the top of this page.
+- **Theme:** the base dark theme and gold accent come from `.streamlit/config.toml`; the rest of the look is CSS injected by `app/ui_theme.py` (appearance only, no model or input touched).
 
 ---
 
@@ -345,7 +350,7 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 
 ---
 
-## 📄 License & Acknowledgements
+## 📄 Acknowledgements
 
 - Dataset: *Brazilian E-Commerce Public Dataset by Olist*, released on Kaggle under **CC BY-NC-SA 4.0**. All credit for the data goes to Olist and the Kaggle community. It is used here for **educational, non-commercial purposes only**.
 
