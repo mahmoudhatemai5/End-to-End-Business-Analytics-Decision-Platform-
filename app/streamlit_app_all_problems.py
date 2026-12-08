@@ -451,11 +451,10 @@ with tab_days:
     st.caption("Leakage-free: no seller handling time (it is only known after the order ships).")
     if predict_button("days"):
         est = {n: float(v[0]) for n, v in predict_reg("days", [make_inputs()]).items()}
-        cols = st.columns(len(est) + 1)
+        cols = st.columns(len(est))
         for col, (n, v) in zip(cols, est.items()):
             col.metric(f"{n}: predicted days", f"{v:.1f}", delta=f"{v - promised_days:+.1f} vs promised",
                        delta_color="inverse" if v > promised_days else "normal")
-        cols[-1].metric("Promised days", f"{promised_days:.1f}")
         g1, g2 = st.columns(2)
         with g1:
             sw = np.linspace(10, 3000, 25)
