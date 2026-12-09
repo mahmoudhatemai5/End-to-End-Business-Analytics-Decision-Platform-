@@ -1,0 +1,14 @@
+key,label,value,unit
+orders,Delivered orders,96478.0000,orders
+late_orders,Orders delivered late,7826.0000,orders
+late_rate,Late rate,8.1100,%
+mean_delivery_days,Mean delivery time,12.1300,days
+median_delivery_days,Median delivery time,9.8500,days
+mean_vs_promise,Mean days vs promise (negative = early),-11.1800,days
+median_vs_promise,Median days vs promise,-11.9500,days
+mean_review,Mean review score,4.1600,stars
+share_review_le3,Reviews at 3 stars or below,21.0600,%
+share_no_comment,Orders with no review comment,59.6900,%
+mean_order_value,Mean order value,159.8600,BRL
+mean_freight,Mean freight,22.7900,BRL
+mean_distance,Mean seller-to-customer distance,600.8000,km
