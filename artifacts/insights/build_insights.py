@@ -278,4 +278,3 @@ def main(csv_path, out_dir):
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "delivered_orders_df.csv", HERE)
-  
