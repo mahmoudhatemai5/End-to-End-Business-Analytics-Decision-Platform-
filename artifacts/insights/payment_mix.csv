@@ -1,0 +1,6 @@
+payment_type,orders,share_pct,mean_payment_brl,median_payment_brl,mean_installments,delay_rate_pct
+credit_card,73220,75.8900,165.5600,108.8800,3.5200,7.9400
+boleto,19191,19.8900,144.3300,93.7800,1.0000,8.8800
+voucher,2582,2.6800,124.7500,84.1400,1.4700,7.2400
+debit_card,1484,1.5400,140.4100,89.6200,1.0000,7.9500
+not recorded,1,0.0000,,,,100.0000
