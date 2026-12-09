@@ -266,3 +266,17 @@ _GLASS_CSS = """
 </style>
 """
 _CSS = _CSS + _GLASS_CSS
+
+# Six tabs no longer fit on one row inside the content column: let the pill bar wrap
+# instead of scrolling sideways, so tab 1 stays visible. Appearance only - no tab is
+# renamed, reordered or restyled otherwise.
+_TAB_WRAP_CSS = """
+<style>
+[data-testid="stTabs"] [role="tablist"],
+[data-testid="stTabs"] [data-baseweb="tab-list"]{
+  flex-wrap:wrap !important; overflow-x:visible !important; width:auto !important;
+  max-width:100% !important; row-gap:.4rem;
+}
+</style>
+"""
+_CSS = _CSS + _TAB_WRAP_CSS
