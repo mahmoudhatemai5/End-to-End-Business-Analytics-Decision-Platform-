@@ -1,0 +1,7 @@
+band,orders_with_review,mean_review,share_3_or_below_pct,share_1_star_pct
+7+ days early,70929,4.3200,16.5100,6.4400
+3-7 days early,12529,4.2300,19.1700,6.7100
+0-3 days early,4705,4.1300,22.5700,7.8900
+0-3 days late,2636,3.7700,33.6500,13.6900
+3-7 days late,1773,2.3200,72.0800,53.0200
+7+ days late,3252,1.7300,87.4800,68.6300
