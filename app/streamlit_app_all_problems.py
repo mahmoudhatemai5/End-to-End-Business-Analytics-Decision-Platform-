@@ -3,6 +3,7 @@
 Olist predictor (Streamlit) - v3
   1) Delivery delay (LEAKAGE-FREE)   2) Freight cost   3) Delivery days
   4) Customer segments               5) After delivery: satisfaction + review-text model
+  6) Insights: the analysis behind the project as Plotly charts (artifacts/insights/*.csv)
 
 What's new in v3:
   - Delay model no longer uses review_score / has_review_comment / seller_handling_days
@@ -15,11 +16,13 @@ What's new in v3:
   - Only tab 4 (segments) still uses the original notebook artifacts in artifacts/.
 
 Run:
-    pip install streamlit joblib scikit-learn xgboost category_encoders matplotlib pandas pydeck
+    pip install streamlit joblib scikit-learn xgboost category_encoders matplotlib pandas pydeck plotly
     streamlit run streamlit_app_all_problems.py
 
 Needs artifacts/v2/ (incl. state_points.csv, used to derive the state from coordinates) (created by the v2 section at the end of the notebook) next to this file.
 Tab 4 (segments) also needs the original artifacts/ files from the notebook.
+Tab 6 reads the small aggregate tables in artifacts/insights/ (built once from
+    delivered_orders_df.csv by artifacts/insights/build_insights.py).
 """
 import ui_theme_boot  # noqa: E402
 import math
@@ -386,10 +389,116 @@ def old_inputs(**over):
     return d_
 
 
+# ---------------------------------------------------------------- insights helpers (tab 6)
+# Every chart in tab 6 reads one small aggregate table from artifacts/insights/.
+# The tables are built once from the team's delivered_orders_df.csv by
+# artifacts/insights/build_insights.py, so the tab never needs the 68 MB raw file.
+INSIGHTS_DIR = os.path.join(ART_DIR, "insights")
+IN_GOLD = "#D8B46A"
+IN_GOLD_SOFT = "#EFDCB2"
+IN_TEXT = "#F4EFE4"
+IN_MUTED = "#BCB4A3"
+IN_ORANGE = "#D85A30"
+IN_BLUE = "#378ADD"
+IN_GREEN = "#2E9E6B"
+IN_GRID = "rgba(216,180,106,0.13)"
+IN_ACCENT_AXIS = "rgba(216,180,106,0.22)"
+PLOTLY_CONFIG = {"displayModeBar": False}
+
+# Readable names for the Olist category codes. The CSV keeps the raw code; this is display only.
+CATEGORY_LABELS = {
+    "auto": "Auto",
+    "baby": "Baby",
+    "bed_bath_table": "Bed, bath & table",
+    "computers_accessories": "Computers & accessories",
+    "consoles_games": "Consoles & games",
+    "construction_tools_construction": "Construction tools",
+    "cool_stuff": "Cool stuff",
+    "electronics": "Electronics",
+    "fashion_bags_accessories": "Fashion bags & accessories",
+    "furniture_decor": "Furniture & decor",
+    "garden_tools": "Garden tools",
+    "health_beauty": "Health & beauty",
+    "home_appliances": "Home appliances",
+    "housewares": "Housewares",
+    "luggage_accessories": "Luggage & accessories",
+    "musical_instruments": "Musical instruments",
+    "office_furniture": "Office furniture",
+    "perfumery": "Perfumery",
+    "pet_shop": "Pet shop",
+    "small_appliances": "Small appliances",
+    "sports_leisure": "Sports & leisure",
+    "stationery": "Stationery",
+    "telephony": "Telephony",
+    "toys": "Toys",
+    "watches_gifts": "Watches & gifts",
+    "Unknown": "Category missing",
+}
+
+
+def category_label(code):
+    """Display name for a product category code (falls back to the code with underscores removed)."""
+    return CATEGORY_LABELS.get(code, str(code).replace("_", " ").capitalize())
+
+
+try:  # plotly is only needed by tab 6: a missing install must not break the other tabs
+    import plotly.graph_objects as go
+    HAVE_PLOTLY = True
+except Exception:  # noqa: BLE001
+    go = None
+    HAVE_PLOTLY = False
+
+
+@st.cache_data(show_spinner=False)
+def insight_table(name, ins_dir):
+    """One aggregate table from artifacts/insights (a few KB each)."""
+    return pd.read_csv(os.path.join(ins_dir, name))
+
+
+def insight(name):
+    return insight_table(name, INSIGHTS_DIR)
+
+
+def insight_overview():
+    ov = insight("overview.csv")
+    return {r.key: r.value for r in ov.itertuples()}
+
+
+def insight_layout(fig, title, height=330, legend=False):
+    """Dark, transparent chart surface with the app's gold accent (not a plotly default theme)."""
+    fig.update_layout(
+        template="none",
+        paper_bgcolor="rgba(6,10,17,0.42)",
+        plot_bgcolor="rgba(6,10,17,0.18)",
+        font=dict(color=IN_TEXT, size=12),
+        margin=dict(l=10, r=34, t=52, b=10),
+        height=height,
+        bargap=0.3,
+        showlegend=legend,
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, bgcolor="rgba(0,0,0,0)",
+                    font=dict(color=IN_MUTED, size=11)),
+        hoverlabel=dict(bgcolor="#0C141F", bordercolor=IN_GOLD, font=dict(color=IN_TEXT, size=12)),
+        title=dict(text=title, x=0.008, xanchor="left", y=0.97, yanchor="top",
+                   font=dict(color=IN_GOLD_SOFT, size=15)),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor=IN_ACCENT_AXIS, automargin=True,
+                     tickfont=dict(color=IN_MUTED, size=11), title_font=dict(color=IN_MUTED, size=11))
+    fig.update_yaxes(gridcolor=IN_GRID, zeroline=False, showline=False, automargin=True,
+                     tickfont=dict(color=IN_MUTED, size=11), title_font=dict(color=IN_MUTED, size=11))
+    return fig
+
+
+def show_insight(fig):
+    try:
+        st.plotly_chart(fig, width="stretch", theme=None, config=PLOTLY_CONFIG)
+    except TypeError:  # older Streamlit without the width argument
+        st.plotly_chart(fig, use_container_width=True, theme=None, config=PLOTLY_CONFIG)
+
+
 # ---------------------------------------------------------------- tabs
-tab_delay, tab_freight, tab_days, tab_seg, tab_after = st.tabs(
+tab_delay, tab_freight, tab_days, tab_seg, tab_after, tab_insight = st.tabs(
     ["1) Delay", "2) Freight cost", "3) Delivery days", "4) Customer segment",
-     "5) After delivery · satisfaction & review"])
+     "5) After delivery · satisfaction & review", "6) Insights"])
 
 with tab_delay:
     models = [n for n in chosen]
@@ -583,3 +692,270 @@ with tab_after:
             fig.tight_layout(); st.pyplot(fig); plt.close(fig)
             st.caption("Trained on real Olist comments: about 60% exact-star accuracy, 82% on negative/neutral/positive. "
                        "Very bad (1) and very good (5) reviews are reliable; 2-4 stars are often confused. It is not an LLM.")
+
+
+with tab_insight:
+    st.caption("What the team's delivered_orders_df.csv actually shows: 96,478 delivered orders, Jan 2017 - Aug 2018. "
+               "Every chart below is a plain group-by of that file, rebuilt by `artifacts/insights/build_insights.py`; "
+               "no chart needs the raw data at runtime.")
+
+    if not HAVE_PLOTLY or not os.path.isdir(INSIGHTS_DIR):
+        st.info("This tab needs `plotly` plus the small tables in `artifacts/insights/`. "
+                "Run `python artifacts/insights/build_insights.py delivered_orders_df.csv` and "
+                "`pip install -r requirements.txt`.")
+    else:
+        OV = insight_overview()
+        k1, k2, k3, k4, k5 = st.columns(5)
+        k1.metric("Orders", f"{OV['orders']:,.0f}", help="delivered orders in the team's file")
+        k2.metric("Late rate", f"{OV['late_rate']:.1f}%",
+                  help=f"{OV['late_orders']:,.0f} orders arrived after the promised date")
+        k3.metric("Mean days", f"{OV['mean_delivery_days']:.1f} d",
+                  help=f"{OV['mean_delivery_days']:.1f} days on average, median {OV['median_delivery_days']:.1f} days")
+        k4.metric("Vs promise", f"{OV['mean_vs_promise']:+.1f} d",
+                  help=f"mean {OV['mean_vs_promise']:+.2f} days, median {OV['median_vs_promise']:+.2f} days; "
+                       "negative = delivered before the promised date")
+        k5.metric("≤3 stars", f"{OV['share_review_le3']:.1f}%",
+                  help=f"share of reviewed orders at 3 stars or below; mean review {OV['mean_review']:.2f} / 5")
+        st.divider()
+
+        # ---- 1. late rate by state ----------------------------------------
+        sd = insight("state_delay.csv")
+        thin = sd[sd["orders"] < 100].sort_values("orders")
+        solid = sd[sd["orders"] >= 100].sort_values("delay_rate_pct")
+        worst = set(solid["customer_state"].tail(3))
+        fig = go.Figure(go.Bar(
+            x=solid["delay_rate_pct"], y=solid["customer_state"], orientation="h",
+            marker=dict(color=[IN_ORANGE if s in worst else IN_GOLD for s in solid["customer_state"]],
+                        line=dict(width=0)),
+            text=[f"{v:.1f}%" for v in solid["delay_rate_pct"]], textposition="outside",
+            textfont=dict(color=IN_TEXT, size=11), cliponaxis=False,
+            customdata=solid[["orders", "mean_delivery_days"]].values,
+            hovertemplate="%{y}: %{x:.1f}% arrived late<br>%{customdata[0]:,.0f} orders, "
+                          "%{customdata[1]:.1f} days on average<extra></extra>"))
+        insight_layout(fig, height=640, title="Late rate by customer state")
+        fig.update_xaxes(title="orders delivered after the promised date (%)",
+                         range=[0, solid["delay_rate_pct"].max() * 1.25])
+        show_insight(fig)
+        worst_txt = ", ".join(f"{r.customer_state} {r.delay_rate_pct:.1f}%" for r in solid.tail(3).iloc[::-1].itertuples())
+        thin_txt = ", ".join(f"{r.customer_state} {r.orders}" for r in thin.itertuples())
+        sp_row = sd[sd["customer_state"] == "SP"].iloc[0]
+        st.caption(f"Worst: {worst_txt}. Best: {solid.iloc[0]['customer_state']} at {solid.iloc[0]['delay_rate_pct']:.1f}% "
+                   f"on {solid.iloc[0]['orders']:,.0f} orders; SP, {sp_row['share_of_orders_pct']:.0f}% of all orders, sits at "
+                   f"{sp_row['delay_rate_pct']:.1f}%. The {len(thin)} states with fewer than 100 delivered orders are left out "
+                   f"of the ranking ({thin_txt}) because a rate built on that few orders is noise.")
+
+        # ---- 2. delivery time and late rate by distance --------------------
+        db = insight("distance_bands.csv")
+        fig = go.Figure()
+        fig.add_bar(x=db["band"], y=db["mean_delivery_days"], name="Mean delivery days",
+                    marker=dict(color=IN_GOLD, line=dict(width=0)),
+                    text=[f"{v:.1f}" for v in db["mean_delivery_days"]], textposition="outside",
+                    textfont=dict(color=IN_TEXT, size=10), cliponaxis=False,
+                    hovertemplate="%{x}<br>%{y:.1f} days on average<extra></extra>")
+        fig.add_scatter(x=db["band"], y=db["delay_rate_pct"], name="Late rate", yaxis="y2",
+                        mode="lines+markers", line=dict(color=IN_ORANGE, width=3),
+                        marker=dict(size=9, color=IN_ORANGE),
+                        hovertemplate="%{x}<br>%{y:.1f}% arrived late<extra></extra>")
+        insight_layout(fig, height=350, legend=True, title="Delivery time and late rate by distance")
+        fig.update_yaxes(title="days on average", range=[0, db["mean_delivery_days"].max() * 1.12])
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False, ticksuffix="%", automargin=True,
+                                      rangemode="tozero", dtick=2, title="late rate",
+                                      tickfont=dict(color=IN_MUTED, size=11),
+                                      title_font=dict(color=IN_MUTED, size=11)))
+        show_insight(fig)
+        st.caption(f"Short hops are quick and reliable: under 50 km the order lands in {db['mean_delivery_days'].iloc[0]:.1f} days "
+                   f"with {db['delay_rate_pct'].iloc[0]:.1f}% late. Past 1,500 km it is {db['mean_delivery_days'].iloc[-1]:.1f} days and "
+                   f"{db['delay_rate_pct'].iloc[-1]:.1f}% late, on {db['orders'].iloc[-1]:,.0f} orders.")
+
+        # ---- 3. late rate by promised window -------------------------------
+        pb = insight("promised_bands.csv")
+        fig = go.Figure(go.Bar(
+            x=pb["band"], y=pb["delay_rate_pct"], marker=dict(color=IN_GOLD, line=dict(width=0)),
+            text=[f"{v:.1f}%" for v in pb["delay_rate_pct"]], textposition="outside",
+            textfont=dict(color=IN_TEXT, size=11), cliponaxis=False,
+            customdata=pb[["orders", "share_of_orders_pct", "mean_actual_days"]].values,
+            hovertemplate="Promise %{x} days<br>%{y:.1f}% arrived late<br>"
+                          "%{customdata[0]:,.0f} orders (%{customdata[1]:.1f}% of all), "
+                          "%{customdata[2]:.1f} days actual<extra></extra>"))
+        insight_layout(fig, height=350, title="Late rate by promised delivery window")
+        fig.update_xaxes(title="promised delivery days")
+        fig.update_yaxes(title="arrived late (%)", range=[0, pb["delay_rate_pct"].max() * 1.25])
+        show_insight(fig)
+        st.caption(f"The tightest promises fail most: {pb['delay_rate_pct'].iloc[0]:.1f}% of orders promised under 10 days "
+                   f"arrived late, against {pb['delay_rate_pct'].iloc[-1]:.1f}% for promises of 30 days or more. "
+                   f"Longer promises are also padded harder, so they are missed less often.")
+
+        # ---- 4. freight vs distance ---------------------------------------
+        fig = go.Figure()
+        fig.add_bar(x=db["band"], y=db["mean_freight_brl"], name="Mean freight (BRL)",
+                    marker=dict(color=IN_GOLD, line=dict(width=0)),
+                    text=[f"{v:.0f}" for v in db["mean_freight_brl"]], textposition="outside",
+                    textfont=dict(color=IN_TEXT, size=10), cliponaxis=False,
+                    hovertemplate="%{x}<br>%{y:.2f} BRL average freight<extra></extra>")
+        fig.add_scatter(x=db["band"], y=db["freight_pct_of_price"], name="Freight as % of item price", yaxis="y2",
+                        mode="lines+markers", line=dict(color=IN_BLUE, width=3),
+                        marker=dict(size=9, color=IN_BLUE),
+                        hovertemplate="%{x}<br>%{y:.1f}% of the item price<extra></extra>")
+        insight_layout(fig, height=350, legend=True, title="Freight cost by distance")
+        fig.update_yaxes(title="BRL per order", range=[0, db["mean_freight_brl"].max() * 1.15])
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False, ticksuffix="%", automargin=True,
+                                      rangemode="tozero", dtick=10,
+                                      title="freight / price",
+                                      tickfont=dict(color=IN_MUTED, size=11),
+                                      title_font=dict(color=IN_MUTED, size=11)))
+        show_insight(fig)
+        st.caption(f"Freight goes from {db['mean_freight_brl'].iloc[0]:.0f} BRL under 50 km to {db['mean_freight_brl'].iloc[-1]:.0f} BRL past 1,500 km, "
+                   f"and it eats a bigger share of the order the farther it travels: {db['freight_pct_of_price'].iloc[0]:.0f}% of the item price "
+                   f"at short range, {db['freight_pct_of_price'].iloc[-1]:.0f}% at the far end.")
+
+        # ---- 5. review score distribution ---------------------------------
+        rv = insight("review_scores.csv")
+        rv_colors = [IN_ORANGE, "#D8804F", IN_MUTED, IN_GOLD, IN_GOLD_SOFT]
+        fig = go.Figure(go.Bar(
+            x=[f"{int(s)} star" for s in rv["review_score"]], y=rv["orders"],
+            marker=dict(color=rv_colors, line=dict(width=0)),
+            text=[f"{v:.1f}%" for v in rv["share_pct"]], textposition="outside",
+            textfont=dict(color=IN_TEXT, size=11), cliponaxis=False,
+            hovertemplate="%{x}<br>%{y:,.0f} orders (%{text} of reviews)<extra></extra>"))
+        insight_layout(fig, height=350, title="Review score distribution")
+        fig.update_yaxes(title="orders", range=[0, rv["orders"].max() * 1.18])
+        show_insight(fig)
+        n_rev = int(rv["orders"].sum())
+        st.caption(f"{rv['share_pct'].iloc[-1]:.1f}% of the {n_rev:,} reviewed orders gave 5 stars and "
+                   f"{rv['share_pct'].iloc[0]:.1f}% gave 1. {rv.loc[rv['review_score'] <= 3, 'share_pct'].sum():.1f}% sit at 3 stars or below, "
+                   f"which is the class the satisfaction model predicts. 646 orders carry no review at all; "
+                   f"114 half-star reviews are folded into the nearest whole star.")
+
+        # ---- 6. review score against how late the order was ----------------
+        lb = insight("review_vs_lateness.csv")
+        fig = go.Figure()
+        fig.add_bar(x=lb["band"], y=lb["mean_review"], name="Mean review score",
+                    marker=dict(color=IN_GOLD, line=dict(width=0)),
+                    text=[f"{v:.2f}" for v in lb["mean_review"]], textposition="outside",
+                    textfont=dict(color=IN_TEXT, size=10), cliponaxis=False,
+                    customdata=lb[["orders_with_review"]].values,
+                    hovertemplate="%{x}<br>%{y:.2f} stars on average<br>%{customdata[0]:,.0f} reviews<extra></extra>")
+        fig.add_scatter(x=lb["band"], y=lb["share_3_or_below_pct"], name="Reviews at 3 stars or below", yaxis="y2",
+                        mode="lines+markers", line=dict(color=IN_ORANGE, width=3),
+                        marker=dict(size=9, color=IN_ORANGE),
+                        hovertemplate="%{x}<br>%{y:.1f}% at 3 stars or below<extra></extra>")
+        insight_layout(fig, height=350, legend=True, title="Review score against how late the order was")
+        fig.update_yaxes(title="mean stars", range=[0, 5.2])
+        fig.update_xaxes(title="delivery vs the promised date")
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False, ticksuffix="%", automargin=True,
+                                      autorange=False, range=[0, 100],
+                                      tickmode="array", tickvals=[0, 20, 40, 60, 80, 100],
+                                      ticktext=["0%", "20%", "40%", "60%", "80%", "100%"],
+                                      title="3 stars or below",
+                                      tickfont=dict(color=IN_MUTED, size=11),
+                                      title_font=dict(color=IN_MUTED, size=11)))
+        show_insight(fig)
+        st.caption(f"This is the strongest link in the data. Early orders average {lb['mean_review'].iloc[0]:.2f} stars with "
+                   f"{lb['share_3_or_below_pct'].iloc[0]:.1f}% at 3 stars or below; 3-7 days late drops to {lb['mean_review'].iloc[-2]:.2f} stars "
+                   f"and {lb['share_3_or_below_pct'].iloc[-2]:.1f}% at 3 stars or below, and 7+ days late to {lb['mean_review'].iloc[-1]:.2f} stars "
+                   f"with {lb['share_1_star_pct'].iloc[-1]:.1f}% one-star.")
+
+        # ---- 7. late rate by product category ------------------------------
+        ct = insight("category_delay.csv")
+        top = ct.sort_values("delay_rate_pct")
+        fig = go.Figure(go.Bar(
+            x=top["delay_rate_pct"], y=[category_label(c) for c in top["product_category_name"]],
+            orientation="h", marker=dict(color=IN_GOLD, line=dict(width=0)),
+            text=[f"{v:.1f}%" for v in top["delay_rate_pct"]], textposition="outside",
+            textfont=dict(color=IN_TEXT, size=10), cliponaxis=False,
+            customdata=top[["orders", "mean_delivery_days", "mean_review"]].values,
+            hovertemplate="%{y}<br>%{x:.1f}% arrived late<br>%{customdata[0]:,.0f} orders, "
+                          "%{customdata[1]:.1f} days, %{customdata[2]:.2f} stars<extra></extra>"))
+        insight_layout(fig, height=660,
+                       title=f"Late rate by product category ({len(ct)} categories with 500+ orders)")
+        fig.update_xaxes(title="arrived late (%)", range=[0, top["delay_rate_pct"].max() * 1.15])
+        show_insight(fig)
+        slow = ct.sort_values("mean_delivery_days").iloc[-1]
+        st.caption(f"Category matters far less than distance: every one of the {len(ct)} categories with 500+ orders sits between "
+                   f"{ct['delay_rate_pct'].min():.1f}% and {ct['delay_rate_pct'].max():.1f}% late. The worst delivery experience is "
+                   f"{category_label(slow['product_category_name']).lower()}: {slow['mean_delivery_days']:.1f} days and {slow['mean_review']:.2f} stars "
+                   f"on {slow['orders']:,.0f} orders. \"Category missing\" is the bucket where the product had no category in the source data.")
+
+        # ---- 8. volume and late rate over time -----------------------------
+        mo = insight("monthly_trend.csv")
+        fig = go.Figure()
+        fig.add_bar(x=mo["month"], y=mo["orders"], name="Orders",
+                    marker=dict(color="rgba(216,180,106,0.45)", line=dict(width=0)),
+                    hovertemplate="%{x}<br>%{y:,.0f} orders<extra></extra>")
+        fig.add_scatter(x=mo["month"], y=mo["delay_rate_pct"], name="Late rate", yaxis="y2",
+                        mode="lines+markers", line=dict(color=IN_ORANGE, width=3),
+                        marker=dict(size=7, color=IN_ORANGE),
+                        hovertemplate="%{x}<br>%{y:.1f}% arrived late<extra></extra>")
+        insight_layout(fig, height=350, legend=True, title="Order volume and late rate by month")
+        fig.update_yaxes(title="orders", range=[0, mo["orders"].max() * 1.12])
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False, ticksuffix="%", automargin=True,
+                                      rangemode="tozero", dtick=5, title="late rate",
+                                      tickfont=dict(color=IN_MUTED, size=11),
+                                      title_font=dict(color=IN_MUTED, size=11)))
+        show_insight(fig)
+        peak = mo.loc[mo["delay_rate_pct"].idxmax()]
+        best = mo.loc[mo["delay_rate_pct"].idxmin()]
+        st.caption(f"The bad months are the busy ones: {peak['month']} peaks at {peak['delay_rate_pct']:.1f}% late on {peak['orders']:,.0f} orders, "
+                   f"and Nov 2017 (Black Friday) reaches {mo.loc[mo['month'] == '2017-11', 'delay_rate_pct'].iloc[0]:.1f}%. "
+                   f"{best['month']} is the best at {best['delay_rate_pct']:.1f}%. Three 2016 months with fewer than 300 orders are dropped.")
+
+        # ---- 9. payment mix ------------------------------------------------
+        pm = insight("payment_mix.csv")
+        pmx = pm[pm["orders"] >= 10]  # one order has no payment type recorded
+        fig = go.Figure(go.Pie(
+            labels=[p.replace("_", " ") for p in pmx["payment_type"]], values=pmx["orders"], hole=0.55,
+            marker=dict(colors=[IN_GOLD, IN_BLUE, IN_GREEN, IN_GOLD_SOFT],
+                        line=dict(color="#070B12", width=2)),
+            text=[f"{p.replace('_', ' ')}<br>{s:.1f}%" for p, s in zip(pmx["payment_type"], pmx["share_pct"])],
+            textinfo="text", textposition="outside",
+            textfont=dict(color=IN_TEXT, size=11),
+            hovertemplate="%{label}<br>%{value:,.0f} orders (%{percent})<extra></extra>"))
+        insight_layout(fig, height=380, title="Payment type mix")
+        show_insight(fig)
+        st.caption(f"Credit card carries {pmx['share_pct'].iloc[0]:.1f}% of orders and boleto {pmx['share_pct'].iloc[1]:.1f}%; "
+                   f"voucher and debit card are under 3% each. Late rate is flat across the four "
+                   f"({pmx['delay_rate_pct'].min():.1f}-{pmx['delay_rate_pct'].max():.1f}%), so payment type is not a delay driver. "
+                   f"One order has no payment type recorded and is not in the donut.")
+
+        # ---- 10. the two customer segments ---------------------------------
+        sg = insight("segments.csv")
+        metric_cols = [("mean_payment_brl", "Avg payment"), ("mean_price_brl", "Avg item price"),
+                       ("mean_freight_brl", "Avg freight")]
+        fig = go.Figure()
+        for row, color in zip(sg.itertuples(), [IN_GOLD, IN_BLUE]):
+            fig.add_bar(x=[label for _, label in metric_cols],
+                        y=[getattr(row, c) for c, _ in metric_cols],
+                        name=f"{row.segment} ({row.share_pct:.1f}% of orders)",
+                        marker=dict(color=color, line=dict(width=0)),
+                        text=[f"{getattr(row, c):,.0f}" for c, _ in metric_cols],
+                        textposition="outside", textfont=dict(color=IN_TEXT, size=10), cliponaxis=False,
+                        customdata=[[row.orders, row.mean_items, row.mean_installments, row.delay_rate_pct]] * 3,
+                        hovertemplate="%{x}<br>%{y:,.2f} BRL<br>%{customdata[0]:,.0f} orders, "
+                                      "%{customdata[1]:.2f} items, %{customdata[2]:.2f} installments<extra></extra>")
+        insight_layout(fig, height=380, legend=True, title="The two customer segments")
+        fig.update_layout(barmode="group")
+        fig.update_yaxes(title="BRL per order")
+        show_insight(fig)
+        reg, hig = sg.iloc[0], sg.iloc[1]
+        st.caption(f"Same two segments as tab 4, assigned to all {sg['orders'].sum():,.0f} orders with the saved KMeans model: "
+                   f"{reg['segment']} {reg['share_pct']:.1f}% and {hig['segment']} {hig['share_pct']:.1f}%. "
+                   f"The high spenders pay {hig['mean_payment_brl'] / reg['mean_payment_brl']:.1f}x more per order, buy "
+                   f"{hig['mean_items']:.2f} items against {reg['mean_items']:.2f}, spread payments over "
+                   f"{hig['mean_installments']:.1f} instalments against {reg['mean_installments']:.1f}, and still arrive late more often "
+                   f"({hig['delay_rate_pct']:.1f}% against {reg['delay_rate_pct']:.1f}%).")
+
+        # ---- the numbers behind the charts ---------------------------------
+        with st.expander("The tables behind these charts"):
+            st.caption("Every chart above is drawn from one of these files in `artifacts/insights/`.")
+            for fname, label in [("overview.csv", "Headline numbers"),
+                                 ("state_delay.csv", "Late rate and delivery time by customer state"),
+                                 ("distance_bands.csv", "Distance bands"),
+                                 ("promised_bands.csv", "Promised delivery windows"),
+                                 ("review_scores.csv", "Review score distribution"),
+                                 ("review_vs_lateness.csv", "Review score vs how late the order was"),
+                                 ("category_delay.csv", "Product categories with 500+ orders"),
+                                 ("monthly_trend.csv", "Monthly volume and late rate"),
+                                 ("payment_mix.csv", "Payment types"),
+                                 ("segments.csv", "The two customer segments")]:
+                st.markdown(f"**{label}** &nbsp;·&nbsp; `artifacts/insights/{fname}`")
+                st.dataframe(insight(fname), hide_index=True)
