@@ -1,0 +1,52 @@
+{
+  "source_file": "delivered.csv",
+  "rows": 96478,
+  "columns": 59,
+  "segment_model": "artifacts/segments.joblib (KMeans, 2 clusters) + artifacts/preprocess.joblib",
+  "segment_sizes_in_artifact": {
+    "0": 0.849209146126578,
+    "1": 0.15079085387342192
+  },
+  "files": {
+    "overview.csv": {
+      "rows": 13,
+      "bytes": 672
+    },
+    "state_delay.csv": {
+      "rows": 27,
+      "bytes": 1892
+    },
+    "distance_bands.csv": {
+      "rows": 8,
+      "bytes": 919
+    },
+    "promised_bands.csv": {
+      "rows": 6,
+      "bytes": 436
+    },
+    "review_scores.csv": {
+      "rows": 5,
+      "bytes": 165
+    },
+    "review_vs_lateness.csv": {
+      "rows": 6,
+      "bytes": 326
+    },
+    "category_delay.csv": {
+      "rows": 26,
+      "bytes": 2319
+    },
+    "monthly_trend.csv": {
+      "rows": 20,
+      "bytes": 804
+    },
+    "payment_mix.csv": {
+      "rows": 5,
+      "bytes": 348
+    },
+    "segments.csv": {
+      "rows": 2,
+      "bytes": 322
+    }
+  }
+}
