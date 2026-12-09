@@ -1,0 +1,3 @@
+segment,orders,share_pct,mean_payment_brl,mean_price_brl,mean_freight_brl,mean_items,mean_installments,delay_rate_pct,mean_delivery_days,mean_review
+Regular,81930,84.9200,103.1700,85.3400,17.8100,1.0800,2.5300,7.8800,11.7500,4.1900
+High Spenders,14548,15.0800,479.0900,428.1800,50.8200,1.5100,5.1700,9.4400,14.3000,3.9600
