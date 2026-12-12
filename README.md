@@ -213,7 +213,9 @@ K-Means found two segments. The smaller one (about 15% of orders) has much highe
 | Segment | Share of orders | Avg. payment value | Avg. items | Avg. price | Avg. freight |
 |---|---|---|---|---|---|
 | 0 | 84.9% | 103.17 | 1.08 | 85.34 | 17.81 |
-| 1 | 15.1% | 398.62 | 1.50 | 347.19 | 42.90 |
+| 1 | 15.1% | 479.09 | 1.51 | 428.18 | 50.82 |
+
+All figures are mean values per delivered order, computed on the 96,478 delivered orders only, in raw BRL. They come from `artifacts/insights/segments.csv`, which applies the saved K-Means model to the raw columns.
 
 <p align="center">
   <img src="docs/images/customer_segments_pca.png" alt="Customer segments in PCA space" width="860">
@@ -383,4 +385,3 @@ The Power BI file in `dashboards/` holds the project dashboard. Open it with Pow
 ⭐ If you find this project useful, please give it a star!
 
 </div>
-
